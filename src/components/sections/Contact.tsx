@@ -1,11 +1,3 @@
 export default function Contact() {
-  return (
-    <section
-      id="contact"
-      aria-labelledby="contact-heading"
-      className="py-16 sm:py-24"
-    >
-      <h2 id="contact-heading">Contact</h2>
-    </section>
-  );
+  return <section id="contact" className="section-shell"><p className="section-label">05 / CONTACT</p><div className="mt-5 grid gap-8 md:grid-cols-[2fr_1fr]"><div><h2 className="text-4xl font-semibold tracking-[-0.04em] text-[var(--portfolio-strong)] sm:text-5xl">Let&apos;s build something<br /><span className="text-[var(--portfolio-accent)]">worth talking about.</span></h2><p className="mt-5 max-w-lg leading-7 text-[var(--portfolio-muted)]">Have a question, an interesting project, or just want to say hello? My inbox is open.</p><a className="mt-7 inline-block break-all text-lg text-[var(--portfolio-accent)] underline decoration-[var(--portfolio-accent)] underline-offset-8 hover:text-[var(--portfolio-strong)]" href="mailto:shekratul10@gmail.com">shekratul10@gmail.com ↗</a></div><div className="flex flex-col items-start gap-4 text-sm text-[var(--portfolio-muted)] md:pt-2"><a className="hover:text-[var(--portfolio-accent)]" href="https://github.com/shekratul10" target="_blank" rel="noreferrer">GitHub ↗</a><a className="hover:text-[var(--portfolio-accent)]" href="https://www.linkedin.com/in/ratul-shek-929922130/" target="_blank" rel="noreferrer">LinkedIn ↗</a></div></div></section>;
 }
