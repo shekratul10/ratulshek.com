@@ -59,3 +59,9 @@ html { scroll-behavior: smooth; }
 [data-theme="light"] .theme-icon-sun { display: none; }
 [data-theme="light"] .theme-icon-moon { display: block; }
 [data-theme="light"] .hero-grid { opacity: .25; filter: invert(1); }
+.dashboard-shell { width: 100%; max-width: 72rem; margin-inline: auto; padding: 4rem 1.25rem 6rem; flex: 1; color: var(--portfolio-text); }
+.dashboard-title { margin-top: 1rem; font-size: clamp(2.2rem, 5vw, 3.5rem); line-height: 1.08; font-weight: 600; letter-spacing: -.045em; color: var(--portfolio-strong); }
+.dashboard-intro { margin-top: 1rem; max-width: 42rem; line-height: 1.75; color: var(--portfolio-muted); }
+.dashboard-card { border: 1px solid var(--portfolio-border); border-radius: .5rem; padding: 1.5rem; background: var(--portfolio-card); }
+a.dashboard-card:hover { border-color: var(--portfolio-accent); }
+@media (min-width: 640px) { .dashboard-shell { padding-inline: 2rem; } }
