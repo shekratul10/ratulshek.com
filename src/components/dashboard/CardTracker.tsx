@@ -1,0 +1,40 @@
+"use client";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
+import { cards } from "@/data/cards";
+import { controlClass, DashboardHeader } from "./Shared";
+
+type Result = { id: string; status: "match" | "none" | "unavailable"; total?: number; median?: number; mean?: number; count?: number; listings?: { total: number; url: string }[]; updated?: string };
+export default function CardTracker() {
+  const [results, setResults] = useState<Result[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [message, setMessage] = useState("");
+  const [language, setLanguage] = useState("All"); const [set, setSet] = useState("All");
+  const [owned, setOwned] = useState("All"); const [grading, setGrading] = useState("All");
+  const [below, setBelow] = useState(false); const [sort, setSort] = useState("name");
+  const inFlight = useRef(false);
+  const lastRefresh = useRef(0);
+  const refresh = useCallback(async () => {
+    if (inFlight.current) return;
+    if (Date.now() - lastRefresh.current < 15000) { setMessage("Please wait 15 seconds between listing refreshes."); return; }
+    inFlight.current = true; lastRefresh.current = Date.now(); setLoading(true); setMessage("");
+    try { const response = await fetch("/api/cards", { cache: "no-store", signal: AbortSignal.timeout(30000) }); if (response.status === 429) { setMessage("Please wait before refreshing listings."); return; } if (!response.ok) throw new Error(); const data = await response.json() as { results: Result[]; message?: string }; setResults(data.results); setMessage(data.message || ""); }
+    catch { setResults([]); setMessage("Listing service unavailable. Try again later."); }
+    finally { inFlight.current = false; setLoading(false); }
+  }, []);
+  useEffect(() => { let active = true; queueMicrotask(() => { if (active) void refresh(); }); return () => { active = false; }; }, [refresh]);
+  const price = useCallback((id: string) => results.find(r => r.id === id)?.total, [results]);
+  const filtered = useMemo(() => cards.filter(c => (language === "All" || c.language === language) && (set === "All" || c.set === set) && (owned === "All" || c.owned === (owned === "Owned")) && (grading === "All" || c.grading === grading) && (!below || (c.targetGbp != null && price(c.id) != null && price(c.id)! < c.targetGbp))).sort((a, b) => {
+    if (sort === "set") return a.set.localeCompare(b.set) || a.name.localeCompare(b.name);
+    if (sort === "name") return a.name.localeCompare(b.name);
+    const ap = price(a.id), bp = price(b.id); if (ap == null) return bp == null ? 0 : 1; if (bp == null) return -1; return sort === "price-asc" ? ap - bp : bp - ap;
+  }), [language, set, owned, grading, below, sort, price]);
+  const ownedCount = cards.filter(c => c.owned).length;
+  const remaining = cards.filter(c => !c.owned); const known = remaining.filter(c => price(c.id) != null); const total = known.reduce((sum, c) => sum + (price(c.id) || 0), 0);
+  return <><DashboardHeader eyebrow="02 / CHASE CARDS" title="The cards on my list." description="A little space for the cards still worth chasing."><button onClick={refresh} disabled={loading} type="button" className={controlClass}>{loading ? "Refreshing…" : "↻ Refresh listings"}</button></DashboardHeader>
+    <p className="mt-7 rounded-md border border-[var(--portfolio-border)] p-4 text-sm leading-6 text-[var(--portfolio-muted)]">{cards.some(card => card.example) && "Example catalogue only—replace it with your Notion list. No example prices are shown. "}{message}</p>
+    <div className="mt-5 grid gap-3 sm:grid-cols-3">{[["CHASE CARDS", String(cards.length)], ["COLLECTION COMPLETE", `${cards.length ? Math.round(ownedCount / cards.length * 100) : 0}%`], ["REMAINING ESTIMATE", known.length ? `£${total.toFixed(2)}${known.length < remaining.length ? " + unknown" : ""}` : "Unavailable"]].map(([label, value]) => <div key={label} className="dashboard-card"><p className="font-mono text-xs text-[var(--portfolio-secondary)]">{label}</p><p className="mt-3 text-2xl font-semibold">{value}</p></div>)}</div>
+    <div className="mt-8 flex flex-wrap items-end gap-3">{[["Language", language, setLanguage, ["All", "English", "Japanese"]], ["Set", set, setSet, ["All", ...new Set(cards.map(c => c.set))]], ["Owned", owned, setOwned, ["All", "Owned", "Unowned"]], ["Grading", grading, setGrading, ["All", "Raw", "Graded"]], ["Sort", sort, setSort, ["name", "set", "price-asc", "price-desc"]]].map(([label, value, setter, options]) => <label key={label as string} className="grid gap-1 text-xs text-[var(--portfolio-muted)]">{label as string}<select value={value as string} onChange={e => (setter as (v: string) => void)(e.target.value)} className={controlClass}>{(options as string[]).map(o => <option key={o} value={o}>{({ "price-asc": "Price: low to high", "price-desc": "Price: high to low", name: "Card name", set: "Set" } as Record<string, string>)[o] || o}</option>)}</select></label>)}<label className="flex min-h-10 items-center gap-2 text-sm text-[var(--portfolio-muted)]"><input type="checkbox" checked={below} onChange={e => setBelow(e.target.checked)} /> Below target</label></div>
+    <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{filtered.map(card => { const result = results.find(r => r.id === card.id); return <article key={card.id} className="dashboard-card"><div className="flex aspect-[5/4] items-center justify-center overflow-hidden rounded-md border border-[var(--portfolio-border)] bg-[var(--portfolio-bg)]">{card.image ? <Image src={card.image} alt={`${card.name} card`} width={400} height={560} unoptimized className="h-full w-full object-contain" /> : <div className="text-center text-[var(--portfolio-secondary)]"><span aria-hidden="true" className="block text-4xl">◇</span><span className="mt-2 block font-mono text-xs">EXAMPLE IMAGE</span></div>}</div><div className="mt-5 flex justify-between gap-3"><h2 className="font-semibold text-[var(--portfolio-strong)]">{card.name}</h2><span className="text-xs text-[var(--portfolio-secondary)]">{card.owned ? "Owned" : "Chasing"}</span></div><p className="mt-1 text-sm text-[var(--portfolio-muted)]">{card.set} · {card.number}</p><p className="mt-2 text-xs text-[var(--portfolio-secondary)]">{card.language} · {card.grading} · {card.condition}</p><div className="mt-5 border-t border-[var(--portfolio-border)] pt-4">{loading ? <div aria-label="Loading listing" className="h-10 animate-pulse rounded bg-[var(--portfolio-border)]" /> : <><p className="text-lg font-semibold">{result?.total != null ? `£${result.total.toFixed(2)}` : result?.status === "none" ? "No matching listings" : "Price unavailable"}</p><p className="mt-1 text-xs text-[var(--portfolio-secondary)]">{card.targetGbp != null ? `Target £${card.targetGbp.toFixed(2)}${result?.total != null && result.total < card.targetGbp ? " · Below target" : ""}` : "No target set"}</p>{result?.status === "match" && <><p className="mt-3 text-xs leading-6 text-[var(--portfolio-muted)]">Lowest asking price · {result.count} matching {result.count === 1 ? "listing" : "listings"}<br />Median £{result.median?.toFixed(2)} · Mean £{result.mean?.toFixed(2)}</p><ol className="mt-3 space-y-2">{result.listings?.map((listing, index) => <li key={listing.url + index}><a className="text-sm text-[var(--portfolio-accent)] underline" href={listing.url} target="_blank" rel="noreferrer">Listing {index + 1}: £{listing.total.toFixed(2)} ↗</a></li>)}</ol></>}{result?.updated && <p className="mt-2 text-xs text-[var(--portfolio-secondary)]">Updated {new Date(result.updated).toLocaleString("en-GB")}</p>}</>}</div></article>; })}</div>
+    {!filtered.length && <p className="mt-8 text-sm text-[var(--portfolio-muted)]">No cards match these filters.</p>}<p className="mt-7 text-xs leading-6 text-[var(--portfolio-secondary)]">Active asking prices from up to 50 search results, not completed sales or verified market valuations. All prices include known GBP postage; listings with unknown shipping are excluded. Import charges may be unknown and are not included. Verify each listing before buying.</p></>;
+}
