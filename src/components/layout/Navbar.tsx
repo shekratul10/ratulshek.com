@@ -1,39 +1,25 @@
-
+import Link from "next/link";
+import ThemeToggle from "./ThemeToggle";
 
 const navigationItems = [
-  { href: "#about", label: "About" },
-  { href: "#experience", label: "Experience" },
-  { href: "#projects", label: "Projects" },
-  { href: "#skills", label: "Skills" },
-  { href: "#contact", label: "Contact" },
-] as const;
+  { href: "/#about", label: "About" },
+  { href: "/#projects", label: "Projects" },
+  { href: "/#experience", label: "Experience" },
+  { href: "/#contact", label: "Contact" },
+];
 
 export default function Navbar() {
   return (
-    <header className="sticky top-0 z-10 border-b border-border bg-background">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-6 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
-        <a
-          href="#top"
-          className="w-fit text-sm font-semibold tracking-tight text-foreground focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
-        >
-          Ratul Shek
-        </a>
-
-        <nav aria-label="Primary" className="max-w-full overflow-x-auto">
-          <ul className="flex w-max items-center gap-5 whitespace-nowrap">
-            {navigationItems.map((item) => (
-              <li key={item.href}>
-                <a
-                  href={item.href}
-                  className="text-sm text-muted transition-colors hover:text-foreground focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
+    <header className="sticky top-0 z-20 border-b border-[var(--portfolio-border)] bg-[var(--portfolio-nav)] text-[var(--portfolio-text)] backdrop-blur">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-x-6 gap-y-3 px-5 py-4 sm:px-8">
+        <Link href="/" aria-label="Ratul Shek home" className="shrink-0 font-mono text-3xl font-bold tracking-tight sm:text-4xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--portfolio-accent)]"><span className="text-[var(--portfolio-accent)]">{"{"}</span><span className="sm:hidden">rs<span className="text-[var(--portfolio-accent)]">.</span></span><span className="hidden sm:inline">ratul<span className="text-[var(--portfolio-accent)]">.</span>shek</span><span className="text-[var(--portfolio-accent)]">{"}"}</span></Link>
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-3 sm:gap-6"><nav aria-label="Primary" className="min-w-0 overflow-x-auto">
+          <ul className="flex w-max items-center gap-5 sm:gap-7">
+            {navigationItems.map((item) => <li key={item.href}><a href={item.href} className="text-xs text-[var(--portfolio-muted)] transition-colors hover:text-[var(--portfolio-strong)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--portfolio-accent)] sm:text-sm">{item.label}</a></li>)}
           </ul>
-        </nav>
+        </nav><ThemeToggle /></div>
       </div>
     </header>
   );
 }
+
